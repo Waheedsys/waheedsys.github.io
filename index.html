@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syed Waheed: backend & AI engineer</title>
+<meta name="description" content="Portfolio of waheedsys: Python, Rust, AI agents, open source. Projects, build log and contact.">
+<meta property="og:title" content="Syed Waheed: backend & AI engineer">
+<meta property="og:description" content="Python, Rust, AI agents, open source. Projects, build log and contact.">
+<style>
+  :root { --bg:#fff; --fg:#000; --dim:#6b6b6b; --line:#000; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); }
+  body {
+    font: 15px/1.55 "JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    min-height:100vh; display:flex; justify-content:center; padding:32px 16px;
+  }
+  .win { width:100%; max-width:860px; border:2px solid var(--line); align-self:flex-start; }
+  .bar {
+    display:flex; align-items:center; gap:8px; padding:6px 12px;
+    border-bottom:2px solid var(--line); font-size:13px; user-select:none;
+  }
+  .dot { width:11px; height:11px; border:1.5px solid var(--line); border-radius:50%; }
+  .bar .t { flex:1; text-align:center; margin-right:51px; }
+  #term { padding:18px 20px 28px; min-height:70vh; cursor:text; overflow-wrap:anywhere; }
+  .line { white-space:pre-wrap; margin:0; }
+  .p { font-weight:700; }
+  .dim { color:var(--dim); }
+  .b { font-weight:700; }
+  .inv { background:var(--fg); color:var(--bg); padding:0 4px; }
+  .gap { height:.8em; }
+  a { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
+  a:hover, a:focus-visible, .cmd:hover, .cmd:focus-visible { background:var(--fg); color:var(--bg); outline:none; text-decoration:none; }
+  .cmd { cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; background:none; border:0; font:inherit; color:inherit; padding:0; }
+  .proj { border-left:2px solid var(--line); padding-left:14px; margin:6px 0 14px; }
+  .row { display:flex; gap:8px; align-items:baseline; }
+  #ps1 { white-space:nowrap; }
+  #input-row { display:flex; gap:8px; align-items:baseline; margin-top:4px; }
+  #in {
+    flex:1; border:0; outline:0; background:transparent; color:var(--fg);
+    font:inherit; padding:0; caret-color:var(--fg);
+  }
+  .cursor { display:inline-block; width:.6em; background:var(--fg); animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  table.k { border-collapse:collapse; }
+  table.k td { padding:0 18px 0 0; vertical-align:top; }
+  @media (max-width:560px){ body{padding:10px 6px; font-size:13.5px;} #term{padding:14px 12px;} .bar .t{margin-right:0;} }
+  @media (prefers-reduced-motion:reduce){ .cursor{animation:none;} }
+</style>
+</head>
+<body>
+<main class="win" aria-label="Terminal portfolio">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="t" id="title">waheedsys@cachyos: ~</span></div>
+  <div id="term" role="log" aria-live="polite">
+    <div id="out"></div>
+    <div id="input-row">
+      <span class="p" id="ps1"></span>
+      <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command, e.g. help">
+    </div>
+  </div>
+</main>
+<noscript><p style="max-width:860px;margin:auto">This portfolio needs JavaScript. GitHub: <a href="https://github.com/Waheedsys">github.com/Waheedsys</a></p></noscript>
+<script src="data.js"></script>
+<script src="log.js" onerror="window.LOG=[]"></script>
+<script>
+(() => {
+  const P = window.PROFILE, out = document.getElementById("out"), input = document.getElementById("in");
+  const PS1 = `${P.handle}@${P.host}:~$`;
+  document.getElementById("ps1").textContent = PS1;
+  document.getElementById("title").textContent = `${P.handle}@${P.host}: ~`;
+  document.title = `${P.name} — ${P.role}`;
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text || href.replace(/^https?:\/\/|^mailto:/, ""))}</a>`;
+  const cmd = c => `<button class="cmd" data-cmd="${esc(c)}">${esc(c)}</button>`;
+  const print = (html, cls="line") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; out.appendChild(d); return d; };
+  const gap = () => print("", "gap");
+  const echo = c => print(`<span class="p">${esc(PS1)}</span> ${esc(c)}`);
+
+  const C = {
+    help() {
+      print(`<span class="b">available commands</span> <span class="dim">(click or type)</span>`);
+      const rows = [
+        ["whoami","who I am"], ["about","short bio"], ["projects","what I'm building"], ["opensource","merged PRs"],
+        ["skills","languages & tools"], ["log","build log: recent commits"],
+        ["contact","how to reach me"], ["resume","download my resume"],
+        ["all","print everything"], ["clear","clear the screen"],
+      ];
+      print(`<table class="k">${rows.map(([c,d]) => `<tr><td>${cmd(c)}</td><td class="dim">${d}</td></tr>`).join("")}</table>`);
+    },
+    whoami() {
+      print(`<span class="b">${esc(P.name)}</span> — ${esc(P.role)}`);
+      if (P.location) print(`<span class="dim">${esc(P.location)}</span>`);
+      if (P.status) print(`<span class="inv">● ${esc(P.status)}</span>`);
+    },
+    about() { P.about.forEach(l => print(esc(l))); },
+    projects() {
+      P.projects.forEach((p, i) => {
+        print(`<div class="proj">
+          <div><span class="b">[${i+1}] ${p.url ? link(p.url, p.name) : esc(p.name)}</span> <span class="dim">· ${esc(p.tag)}</span></div>
+          <div>${esc(p.summary)}</div>
+          ${(p.points||[]).map(x => `<div class="row"><span class="dim">-</span><span>${esc(x)}</span></div>`).join("")}
+        </div>`, "");
+      });
+    },
+    opensource() {
+      print(`<span class="dim">merged pull requests</span>`);
+      (P.opensource || []).forEach(o => print(`<span class="b">✓</span> <span class="b">${esc(o.repo)}</span>  ${link(o.url, o.title)}`));
+    },
+    skills() {
+      const w = Math.max(...Object.keys(P.skills).map(k => k.length));
+      Object.entries(P.skills).forEach(([k,v]) => print(`<span class="dim">${esc(k.padEnd(w))}</span>  ${v.map(esc).join(" · ")}`));
+    },
+    log() {
+      const L = (window.LOG || []).slice(0, 12);
+      if (!L.length) return print(`<span class="dim">no entries yet: run tools/buildlog.py</span>`);
+      L.forEach(e => print(`<span class="dim">${esc(e.date)}</span>  <span class="b">${esc(e.repo)}</span>  ${e.url ? link(e.url, e.msg) : esc(e.msg)}`));
+      if (P.links.github) print(`<span class="dim">more →</span> ${link(P.links.github)}`);
+    },
+    contact() {
+      const L = P.links;
+      const rows = [["github", L.github], ["linkedin", L.linkedin], ["medium", L.medium], ["email", L.email && "mailto:" + L.email]].filter(r => r[1]);
+      rows.forEach(([k,v]) => print(`<span class="dim">${k.padEnd(9)}</span>${link(v)}`));
+    },
+    resume() {
+      if (!P.links.resume) return print(`<span class="dim">resume not uploaded yet; see</span> ${cmd("contact")}`);
+      print(`opening ${link(P.links.resume, P.links.resume)} …`);
+      window.open(P.links.resume, "_blank", "noopener");
+    },
+    clear() { out.innerHTML = ""; },
+    all() { ["whoami","about","projects","opensource","skills","log","contact"].forEach((c,i) => { if (i) gap(); echo(c); C[c](); }); },
+    ls() { print(["about.txt","projects/","skills.txt","log/","contact.txt", P.links.resume ? "resume.pdf" : ""].filter(Boolean).join("   ")); },
+    sudo(args) {
+      if (/hire/.test(args)) { print(`[sudo] password for recruiter: ********`); print(`access granted. ${cmd("contact")} to proceed.`); }
+      else print(`${P.handle} is not in the sudoers file. This incident will be reported.`);
+    },
+    echo(args) { print(esc(args)); },
+    date() { print(new Date().toString()); },
+    pwd() { print(`/home/${esc(P.handle)}`); },
+    exit() { print(`there is no escape. try ${cmd("contact")}`); },
+  };
+  const alias = { "cat about.txt":"about", "cat contact.txt":"contact", "cat skills.txt":"skills", "ls projects":"projects", "ls projects/":"projects", "cd projects":"projects", "man":"help", "?":"help", "hire":"contact", "cv":"resume", "git log":"log" };
+
+  const history = []; let hi = 0;
+  function run(raw) {
+    const line = raw.trim();
+    echo(line);
+    if (line) { history.push(line); hi = history.length; }
+    const a = alias[line] || line;
+    const [name, ...rest] = a.split(/\s+/);
+    if (!name) return;
+    if (/^\d+$/.test(name) && P.projects[+name-1]) { const p = P.projects[+name-1]; if (p.url) window.open(p.url, "_blank", "noopener"); return print(`opening ${esc(p.name)} …`); }
+    const fn = C[name.toLowerCase()];
+    if (fn) fn(rest.join(" ")); else print(`command not found: ${esc(name)}. try ${cmd("help")}`);
+    gap();
+    input.scrollIntoView({ block: "nearest" });
+  }
+
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") { run(input.value); input.value = ""; }
+    else if (e.key === "ArrowUp") { if (hi > 0) input.value = history[--hi]; e.preventDefault(); }
+    else if (e.key === "ArrowDown") { hi = Math.min(history.length, hi + 1); input.value = history[hi] || ""; e.preventDefault(); }
+    else if (e.key === "Tab") {
+      e.preventDefault();
+      const m = Object.keys(C).filter(k => k.startsWith(input.value));
+      if (m.length === 1) input.value = m[0]; else if (m.length) print(m.join("  "), "line dim");
+    } else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); C.clear(); }
+  });
+  out.addEventListener("click", e => { const b = e.target.closest(".cmd"); if (b) { run(b.dataset.cmd); input.focus({preventScroll:true}); } });
+  document.getElementById("term").addEventListener("click", e => { if (!e.target.closest("a,.cmd") && !getSelection().toString()) input.focus({preventScroll:true}); });
+
+  // Boot: recruiters skim, so show the important stuff without making anyone type.
+  print(`<span class="dim">Last login: ${new Date().toDateString()} on tty1 · type ${cmd("help")} or click any underlined word</span>`);
+  gap();
+  ["whoami", "about", "opensource", "projects", "contact"].forEach(c => { echo(c); C[c](); gap(); });
+  print(`<span class="dim">more:</span> ${cmd("skills")} ${cmd("log")} ${cmd("resume")} ${cmd("help")}`);
+  gap();
+  if (matchMedia("(hover:hover)").matches) input.focus({preventScroll:true});
+})();
+</script>
+</body>
+</html>
