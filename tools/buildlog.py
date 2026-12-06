@@ -14,7 +14,7 @@ from pathlib import Path
 USER = os.environ.get("GH_USER", "Waheedsys")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 ROOT = Path(__file__).resolve().parent.parent
-DAYS = 7
+DAYS = 14  # post drafts cover the last two weeks (workflow opens them every other Sunday)
 
 
 def api(path):
@@ -56,40 +56,50 @@ def main():
     recent = [e for e in log if e["date"] >= since]
     post = ROOT / "post.md"
     if recent:
-        main_repo = max({e["repo"] for e in recent}, key=lambda n: sum(e["repo"] == n for e in recent))
-        mine = [e for e in recent if e["repo"] == main_repo]
+        by_repo = {}
+        for e in recent:
+            by_repo.setdefault(e["repo"], []).append(e)
+        ranked = sorted(by_repo, key=lambda n: -len(by_repo[n]))[:3]   # top 3 repos by activity
+        main_repo = ranked[0]
         url = f"https://github.com/{USER}/{main_repo}"
-        lang = next((r["language"] for r in repos if r["name"] == main_repo and r["language"]), "code")
-        bullets = "\n".join("• " + clean(e["msg"]) for e in mine[:5])
-        post.write_text(f"""Copy, fill in the one-line lesson, and paste. Close this issue when posted.
+        lang_of = {r["name"]: (r["language"] or "code") for r in repos}
+        lang = lang_of.get(main_repo, "code")
+        sections = []
+        for n in ranked:
+            seen, items = set(), []
+            for e in by_repo[n]:
+                m = clean(e["msg"])
+                if m.lower() not in seen:
+                    seen.add(m.lower()); items.append("• " + m)
+            sections.append(f"{n} ({lang_of.get(n, 'code')}, {len(by_repo[n])} commits) "
+                            f"https://github.com/{USER}/{n}\n" + "\n".join(items[:6]))
+        work = "\n\n".join(sections)
+        tags = " ".join(sorted({"#" + lang_of.get(n, "code").lower().replace("+", "p").replace("#", "sharp") for n in ranked}))
+        post.write_text(f"""Last two weeks of commits ({since} → today, {len(recent)} commits). Pick the bullets worth telling, fill in the lesson, paste. Close this issue when posted.
 
 ### LinkedIn
 ```
-What I built this week 🛠️
+What I built in the last two weeks 🛠️
 
-I'm building {main_repo} ({lang}) from scratch, to really understand how it works under the hood.
-
-This week ({len(recent)} commits):
-{bullets}
+{work}
 
 Biggest thing I learned: <ONE SENTENCE: a bug you hit and what it taught you>
 
-Code is open: {url}
 Portfolio: https://{USER.lower()}.github.io
 
-#{lang.lower()} #buildinpublic #softwareengineering #opentowork
+{tags} #buildinpublic #softwareengineering #opentowork
 ```
 
 ### X / Twitter
 ```
-Week of building {main_repo} ({lang}): {len(recent)} commits.
-• {clean(mine[0]['msg'])}
+2 weeks of building {main_repo} ({lang}): {len(by_repo[main_repo])} commits.
+• {clean(by_repo[main_repo][0]['msg'])}
 Lesson: <one line>
 {url}
 #{lang.lower()} #buildinpublic
 ```
 """)
-        print(f"post.md: drafted ({len(recent)} commits)")
+        print(f"post.md: drafted ({len(recent)} commits, repos: {ranked})")
     elif post.exists():
         post.unlink()
 

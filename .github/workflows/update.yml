@@ -22,10 +22,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add log.js
           git diff --cached --quiet || (git commit -m "log: auto-update" && git push)
-      - name: weekly post drafts (Sundays) -> issue, GitHub emails it to you
+      - name: fortnightly post drafts (every other Sunday) -> issue, GitHub emails it to you
         if: github.event_name == 'schedule' && hashFiles('post.md') != ''
         run: |
           [ "$(date -u +%u)" = 7 ] || exit 0
-          gh issue create --title "📣 Post this week: $(date -u +%F)" --body-file post.md --assignee Waheedsys
+          [ $(( 10#$(date -u +%V) % 2 )) = 1 ] || exit 0   # odd ISO weeks only -> every 2 weeks
+          gh issue create --title "📣 Post (last 2 weeks): $(date -u +%F)" --body-file post.md --assignee Waheedsys
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
