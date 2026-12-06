@@ -26,6 +26,6 @@ jobs:
         if: github.event_name == 'schedule' && hashFiles('post.md') != ''
         run: |
           [ "$(date -u +%u)" = 7 ] || exit 0
-          gh issue create --title "📣 Post this week: $(date -u +%F)" --body-file post.md
+          gh issue create --title "📣 Post this week: $(date -u +%F)" --body-file post.md --assignee Waheedsys
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
