@@ -83,17 +83,6 @@ window.PROFILE = {
       ],
     },
     {
-      name: "jagent",
-      url: "https://github.com/Waheedsys/jagent",
-      tag: "Python · LangGraph · AI agent",
-      summary: "Job-outreach agent: scores job fit, tailors the resume, finds and verifies contacts, drafts the email.",
-      points: [
-        "Multi-node LangGraph pipeline with a human-review step before anything is sent",
-        "Pluggable contact providers (Hunter, Prospeo) behind a router; email verification",
-        "Structured LLM output for fit scoring, Langfuse tracing, PDF rendering",
-      ],
-    },
-    {
       name: "biteasy",
       url: "https://github.com/Waheedsys/biteasy",
       tag: "Rust · storage engine",
@@ -123,13 +112,6 @@ window.PROFILE = {
       url: "https://github.com/Waheedsys/Simple-Neural-Network",
       tag: "Python · NumPy",
       summary: "MNIST digit classifier from scratch: forward/backprop and gradient descent with only NumPy.",
-      points: [],
-    },
-    {
-      name: "Realtime-Chat-Application",
-      url: "https://github.com/Waheedsys/Realtime-Chat-Application-main",
-      tag: "TypeScript · Next.js · Socket.io",
-      summary: "Real-time chat with rooms, usernames and active-user tracking.",
       points: [],
     },
   ],
