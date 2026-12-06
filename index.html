@@ -82,7 +82,7 @@
     help() {
       print(`<span class="b">available commands</span> <span class="dim">(click or type)</span>`);
       const rows = [
-        ["whoami","who I am"], ["about","short bio"], ["projects","what I'm building"], ["opensource","merged PRs"],
+        ["whoami","who I am"], ["about","short bio"], ["experience","where I work"], ["projects","what I'm building"], ["opensource","merged PRs"],
         ["skills","languages & tools"], ["log","build log: recent commits"],
         ["contact","how to reach me"], ["resume","download my resume"],
         ["all","print everything"], ["clear","clear the screen"],
@@ -95,6 +95,12 @@
       if (P.status) print(`<span class="inv">● ${esc(P.status)}</span>`);
     },
     about() { P.about.forEach(l => print(esc(l))); },
+    experience() {
+      (P.experience || []).forEach(x => print(`<div class="proj">
+          <div><span class="b">${esc(x.role)}</span> <span class="dim">@ ${esc(x.company)} · ${esc(x.dates)}</span></div>
+          ${(x.points||[]).map(y => `<div class="row"><span class="dim">-</span><span>${esc(y)}</span></div>`).join("")}
+        </div>`, ""));
+    },
     projects() {
       P.projects.forEach((p, i) => {
         print(`<div class="proj">
@@ -129,8 +135,8 @@
       window.open(P.links.resume, "_blank", "noopener");
     },
     clear() { out.innerHTML = ""; },
-    all() { ["whoami","about","projects","opensource","skills","log","contact"].forEach((c,i) => { if (i) gap(); echo(c); C[c](); }); },
-    ls() { print(["about.txt","projects/","skills.txt","log/","contact.txt", P.links.resume ? "resume.pdf" : ""].filter(Boolean).join("   ")); },
+    all() { ["whoami","about","experience","projects","opensource","skills","log","contact"].forEach((c,i) => { if (i) gap(); echo(c); C[c](); }); },
+    ls() { print(["about.txt","experience/","projects/","skills.txt","log/","contact.txt", P.links.resume ? "resume.pdf" : ""].filter(Boolean).join("   ")); },
     sudo(args) {
       if (/hire/.test(args)) { print(`[sudo] password for recruiter: ********`); print(`access granted. ${cmd("contact")} to proceed.`); }
       else print(`${P.handle} is not in the sudoers file. This incident will be reported.`);
@@ -140,7 +146,7 @@
     pwd() { print(`/home/${esc(P.handle)}`); },
     exit() { print(`there is no escape. try ${cmd("contact")}`); },
   };
-  const alias = { "cat about.txt":"about", "cat contact.txt":"contact", "cat skills.txt":"skills", "ls projects":"projects", "ls projects/":"projects", "cd projects":"projects", "man":"help", "?":"help", "hire":"contact", "cv":"resume", "git log":"log" };
+  const alias = { "cat about.txt":"about", "cat contact.txt":"contact", "cat skills.txt":"skills", "ls projects":"projects", "ls projects/":"projects", "cd projects":"projects", "ls experience":"experience", "work":"experience", "man":"help", "?":"help", "hire":"contact", "cv":"resume", "git log":"log" };
 
   const history = []; let hi = 0;
   function run(raw) {
@@ -173,7 +179,7 @@
   // Boot: recruiters skim, so show the important stuff without making anyone type.
   print(`<span class="dim">Last login: ${new Date().toDateString()} on tty1 · type ${cmd("help")} or click any underlined word</span>`);
   gap();
-  ["whoami", "about", "opensource", "projects", "contact"].forEach(c => { echo(c); C[c](); gap(); });
+  ["whoami", "about", "experience", "opensource", "projects", "contact"].forEach(c => { echo(c); C[c](); gap(); });
   print(`<span class="dim">more:</span> ${cmd("skills")} ${cmd("log")} ${cmd("resume")} ${cmd("help")}`);
   gap();
   if (matchMedia("(hover:hover)").matches) input.focus({preventScroll:true});
