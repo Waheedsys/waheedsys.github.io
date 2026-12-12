@@ -1,5 +1,17 @@
 window.LOG = [
  {
+  "date": "2026-12-12",
+  "repo": "biteasy",
+  "msg": "chore: drop test fixture",
+  "url": "https://github.com/Waheedsys/biteasy/commit/6ecaa88550bb3a1543def63e0e081881130a1bbd"
+ },
+ {
+  "date": "2026-12-11",
+  "repo": "biteasy",
+  "msg": "chore: add crc32fast dependency and CRC explainer",
+  "url": "https://github.com/Waheedsys/biteasy/commit/6de093b0f5ee52ba8961f68ccd87491decbb120e"
+ },
+ {
   "date": "2026-12-02",
   "repo": "biteasy",
   "msg": "test: add put/get round-trip test for FileStore",
@@ -226,17 +238,5 @@ window.LOG = [
   "repo": "gateway",
   "msg": "dot env issue and debugger file chanegs",
   "url": "https://github.com/Waheedsys/gateway/commit/63f52d6195b154ff5b2b68dbda2a7bf7954b1bfb"
- },
- {
-  "date": "2026-06-07",
-  "repo": "gateway",
-  "msg": "removed unwanted files",
-  "url": "https://github.com/Waheedsys/gateway/commit/3d7e4974009ecae13f2ded32110786135021e713"
- },
- {
-  "date": "2026-06-05",
-  "repo": "gateway",
-  "msg": "Merge pull request #3 from Waheedsys/python",
-  "url": "https://github.com/Waheedsys/gateway/commit/d3ba139765b1f185e670ce9169cd34fbf8fae68c"
  }
 ];
